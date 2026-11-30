@@ -308,6 +308,9 @@ public class GodotExporter : BaseExporter {
 						GodotScene.Node parent,
 						bool isCreatingPrefab,
 						GodotScene.Node editableNode) {
+		if(gameObject.tag == "DoNotExport") {
+			return;
+		}
 						
 		GodotScene.Node newNode = new GodotScene.Node(gameObject.name);
 		
@@ -647,6 +650,7 @@ public class GodotExporter : BaseExporter {
 	}
 
 	private void WriteFile(string unityPath, string data) {
+		data = data.Replace("\r\n", "\n");
 		string exportPath = BuildExportPath(unityPath);
 		string parentDirectory = Path.GetDirectoryName(exportPath);
 		Directory.CreateDirectory(parentDirectory);
