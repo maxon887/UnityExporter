@@ -514,8 +514,16 @@ public class GodotExporter : BaseExporter {
 
 			for (int i = 0; i < meshColliders.Length; i++) {
 				MeshCollider meshCollider = meshColliders[i];
+				if (meshCollider.sharedMesh == null) {
+					Debug.LogWarning($"[GodotExporter] Skipping MeshCollider #{i} on '{gameObject.name}': sharedMesh is null or missing.", gameObject);
+					continue;
+				}
 				string resourceType = meshCollider.convex ? "ConvexPolygonShaper3D" : "ConcavePolygonShaper3D";
 				string shapePath = CreateCollisionShape(meshCollider.sharedMesh, meshCollider.convex, resourceType);
+				if (string.IsNullOrEmpty(shapePath)) {
+					Debug.LogWarning($"[GodotExporter] Skipping MeshCollider #{i} on '{gameObject.name}': could not resolve asset path for mesh '{meshCollider.sharedMesh.name}'.", gameObject);
+					continue;
+				}
 				int shapeID = AddExtResource(godotScene, shapePath, resourceType);
 				GodotScene.Node collisionShapeNode = new GodotScene.Node("MeshShape " + i);
 				collisionShapeNode.type = GodotScene.Node.Type.CollisionShape3D;
@@ -527,7 +535,13 @@ public class GodotExporter : BaseExporter {
 	}
 
 	private string CreateCollisionShape(Mesh mesh, bool isConvex, string resourceType) {
+		if (mesh == null) {
+			return null;
+		}
 		string meshPath = AssetDatabase.GetAssetPath(mesh);
+		if (string.IsNullOrEmpty(meshPath)) {
+			return null;
+		}
 		Object[] objects = AssetDatabase.LoadAllAssetsAtPath(meshPath);
 		IEnumerable<Mesh> meshes = objects.OfType<Mesh>();
 		IEnumerable<long> ids = meshes.Select(m => {
