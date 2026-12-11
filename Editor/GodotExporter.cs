@@ -439,10 +439,10 @@ public class GodotExporter : BaseExporter {
 	}
 
 	private void AddCollisions(GodotScene godotScene, GodotScene.Node node, GameObject gameObject, GodotScene.Node editableNode) {
-		MeshCollider[] meshColliders = gameObject.GetComponents<MeshCollider>();
-		BoxCollider[] boxColliders = gameObject.GetComponents<BoxCollider>();
-		SphereCollider[] sphereColliders = gameObject.GetComponents<SphereCollider>();
-		CapsuleCollider[] capsuleColliders = gameObject.GetComponents<CapsuleCollider>();
+		MeshCollider[] meshColliders = gameObject.GetComponents<MeshCollider>().Where(c => c.enabled).ToArray();
+		BoxCollider[] boxColliders = gameObject.GetComponents<BoxCollider>().Where(c => c.enabled).ToArray();
+		SphereCollider[] sphereColliders = gameObject.GetComponents<SphereCollider>().Where(c => c.enabled).ToArray();
+		CapsuleCollider[] capsuleColliders = gameObject.GetComponents<CapsuleCollider>().Where(c => c.enabled).ToArray();
 		if(meshColliders.Length > 0 || boxColliders.Length > 0 || capsuleColliders.Length > 0 || sphereColliders.Length > 0) {
 			GodotScene.Node staticBodyNode = new GodotScene.Node("StaticBody");
 			staticBodyNode.type = GodotScene.Node.Type.StaticBody3D;
