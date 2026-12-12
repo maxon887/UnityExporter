@@ -313,13 +313,14 @@ public class GodotExporter : BaseExporter {
 		}
 						
 		GodotScene.Node newNode = new GodotScene.Node(gameObject.name);
-		
 		GameObject source = PrefabUtility.GetCorrespondingObjectFromSource(gameObject);
-		//prefab export
 		bool isRootPrefab = PrefabUtility.IsAnyPrefabInstanceRoot(gameObject);
 		PrefabAssetType prefabType = PrefabUtility.GetPrefabAssetType(gameObject);
-		//nested instance roots are already part of the outer prefab scene, only outermost ones get instanced
-		// if(PrefabUtility.IsOutermostPrefabInstanceRoot(gameObject)) {
+		if(editableNode != null && PrefabUtility.IsAddedGameObjectOverride(gameObject)) {
+			//mark prefab as editable if this child not added in source prefab	
+			editableNode.is_editable = true;
+		}
+
 		if(isRootPrefab) {
 			string prefabPath = PrefabUtility.GetPrefabAssetPathOfNearestInstanceRoot(gameObject);
 			if(prefabPath == "") {
